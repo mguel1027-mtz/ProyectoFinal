@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Análisis | EduAnalytics</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { background-color: #f8f9fa; font-family: Arial, sans-serif; }
+        .sidebar { background-color: #2c3e50; color: white; min-height: 100vh; }
+        .sidebar a { color: white; text-decoration: none; padding: 10px; display: block; }
+        .sidebar a:hover { background-color: #34495e; }
+        .sidebar a.active { background-color: #3498db; }
+        .card { border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .chart-container { position: relative; height: 300px; }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-3 col-lg-2 p-0 sidebar">
+                <div class="p-3">
+                    <h4>EduAnalytics</h4>
+                </div>
+                <nav class="nav flex-column">
+                    <a href="/dashboard" class="nav-link">
+                        <i class="bi bi-speedometer2 me-2"></i>Dashboard
+                    </a>
+                    <a href="/estudiantes" class="nav-link">
+                        <i class="bi bi-people-fill me-2"></i>Estudiantes
+                    </a>
+                    <a href="/analisis" class="nav-link active">
+                        <i class="bi bi-graph-up-arrow me-2"></i>Análisis
+                    </a>
+                    <a href="#" class="nav-link">
+                        <i class="bi bi-file-earmark-bar-graph me-2"></i>Reportes
+                    </a>
+                </nav>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-9 col-lg-10 ms-sm-auto px-4">
+                <!-- Header -->
+                <div class="d-flex justify-content-between align-items-center mt-3 mb-4">
+                    <h1><i class="bi bi-graph-up-arrow text-primary me-2"></i>Análisis Avanzado</h1>
+                    <a href="/dashboard" class="btn btn-primary">
+                        <i class="bi bi-arrow-left me-2"></i>Volver al Dashboard
+                    </a>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="row mb-4">
+                    <div class="col-md-3">
+                        <div class="card text-white bg-primary">
+                            <div class="card-body">
+                                <h5 id="totalStudents">--</h5>
+                                <p class="card-text">Total Estudiantes</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-white bg-success">
+                            <div class="card-body">
+                                <h5 id="avgPerformance">--</h5>
+                                <p class="card-text">Rendimiento Promedio</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-white bg-warning">
+                            <div class="card-body">
+                                <h5 id="excellentStudents">--</h5>
+                                <p class="card-text">Excelentes</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-white bg-danger">
+                            <div class="card-body">
+                                <h5 id="atRiskStudents">--</h5>
+                                <p class="card-text">En Riesgo</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts -->
+                <div class="row">
+                    <div class="col-md-8">
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <h5 class="mb-0">Distribución de Calificaciones</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-container">
+                                    <canvas id="gradesChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card mb-4">
+                            <div class="card-header">
+                                <h5 class="mb-0">Correlaciones</h5>
+                            </div>
+                            <div class="card-body">
+                                <ul class="list-group list-group-flush">
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        Horas de Estudio
+                                        <span class="badge bg-primary rounded-pill" id="corrStudy">--</span>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        Asistencia
+                                        <span class="badge bg-success rounded-pill" id="corrAttendance">--</span>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        Actividades
+                                        <span class="badge bg-warning rounded-pill" id="corrActivities">--</span>
+                                    </li>
+                                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                                        Internet
+                                        <span class="badge bg-info rounded-pill" id="corrInternet">--</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Insights -->
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Insights del Análisis</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="insightsContent">
+                            <div class="text-center py-4">
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="visually-hidden">Cargando...</span>
+                                </div>
+                                <p class="mt-2">Cargando análisis...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Cargar datos cuando la página esté lista
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Página cargada, obteniendo datos...');
+            loadAnalysisData();
+        });
+
+        async function loadAnalysisData() {
+            try {
+                console.log('Solicitando datos a /api/analysis...');
+                
+                // Obtener datos de análisis
+                const response = await fetch('/api/analysis');
+                if (!response.ok) {
+                    throw new Error(`Error en la API: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                console.log('Datos recibidos:', data);
+                
+                // Actualizar estadísticas
+                document.getElementById('totalStudents').textContent = data.total_students || '--';
+                document.getElementById('avgPerformance').textContent = (data.avg_performance || '--') + '%';
+                document.getElementById('excellentStudents').textContent = data.high_performers || '--';
+                document.getElementById('atRiskStudents').textContent = data.at_risk || '--';
+                
+                // Actualizar correlaciones
+                document.getElementById('corrStudy').textContent = 
+                    data.correlations?.study_hours ? (data.correlations.study_hours * 100).toFixed(0) + '%' : '--';
+                document.getElementById('corrAttendance').textContent = 
+                    data.correlations?.attendance ? (data.correlations.attendance * 100).toFixed(0) + '%' : '--';
+                document.getElementById('corrActivities').textContent = 
+                    data.extracurricular_impact ? data.extracurricular_impact + '%' : '--';
+                document.getElementById('corrInternet').textContent = 
+                    data.summary_stats?.internet_access_percentage ? data.summary_stats.internet_access_percentage + '%' : '--';
+                
+                // Crear gráfico
+                createGradesChart(data.distribution);
+                
+                // Mostrar insights
+                showInsights(data);
+                
+            } catch (error) {
+                console.error('Error cargando datos:', error);
+                document.getElementById('insightsContent').innerHTML = `
+                    <div class="alert alert-danger">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        Error cargando datos: ${error.message}
+                    </div>
+                    <button class="btn btn-primary mt-2" onclick="loadAnalysisData()">
+                        <i class="bi bi-arrow-clockwise me-2"></i>Reintentar
+                    </button>
+                `;
+            }
+        }
+
+        function createGradesChart(distribution) {
+            const ctx = document.getElementById('gradesChart').getContext('2d');
+            
+            // Si no hay distribución, usar valores por defecto
+            const data = distribution || {
+                excellent: 0,
+                good: 0,
+                average: 0,
+                poor: 0
+            };
+            
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Excelente', 'Bueno', 'Promedio', 'En Riesgo'],
+                    datasets: [{
+                        label: 'Cantidad de Estudiantes',
+                        data: [data.excellent, data.good, data.average, data.poor],
+                        backgroundColor: [
+                            'rgba(46, 204, 113, 0.7)',
+                            'rgba(52, 152, 219, 0.7)',
+                            'rgba(241, 196, 15, 0.7)',
+                            'rgba(231, 76, 60, 0.7)'
+                        ],
+                        borderColor: [
+                            '#2ecc71',
+                            '#3498db',
+                            '#f1c40f',
+                            '#e74c3c'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { stepSize: 1 }
+                        }
+                    }
+                }
+            });
+        }
+
+        function showInsights(data) {
+            const insights = [
+                {
+                    icon: 'bi-trophy',
+                    color: 'success',
+                    title: 'Rendimiento General',
+                    text: `Promedio de ${data.avg_performance || 0}% con ${data.high_performers || 0} estudiantes destacados.`
+                },
+                {
+                    icon: 'bi-exclamation-triangle',
+                    color: 'danger',
+                    title: 'Atención Requerida',
+                    text: `${data.at_risk || 0} estudiantes necesitan intervención inmediata (rendimiento < 60%).`
+                },
+                {
+                    icon: 'bi-book',
+                    color: 'primary',
+                    title: 'Factores Clave',
+                    text: `Horas de estudio muestran correlación de ${data.correlations?.study_hours ? (data.correlations.study_hours * 100).toFixed(0) : '0'}% con el rendimiento.`
+                }
+            ];
+            
+            const insightsHTML = insights.map(insight => `
+                <div class="alert alert-${insight.color} d-flex align-items-center">
+                    <i class="bi ${insight.icon} fs-4 me-3"></i>
+                    <div>
+                        <h6 class="alert-heading mb-1">${insight.title}</h6>
+                        <p class="mb-0">${insight.text}</p>
+                    </div>
+                </div>
+            `).join('');
+            
+            document.getElementById('insightsContent').innerHTML = insightsHTML;
+        }
+    </script>
+</body>
+</html>

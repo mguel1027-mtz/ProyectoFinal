@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | EduAnalytics Pro</title>
+    
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Iconos -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    
+    <!-- Chart.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+    
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3a56d4;
+            --secondary: #7209b7;
+            --accent: #00b4d8;
+            --success: #06d6a0;
+            --warning: #ffd166;
+            --danger: #ef476f;
+            --dark: #0f172a;
+            --light: #f8fafc;
+            --gray: #64748b;
+            --card-bg: rgba(255, 255, 255, 0.98);
+            --sidebar-bg: #0f172a;
+            --sidebar-width: 280px;
+            --header-height: 80px;
+            --shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+            --shadow-hover: 0 16px 48px rgba(67, 97, 238, 0.15);
+            --gradient-primary: linear-gradient(135deg, #4361ee, #7209b7);
+            --gradient-accent: linear-gradient(135deg, #00b4d8, #06d6a0);
+            --gradient-sidebar: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4ff;
+            color: var(--dark);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-weight: 700;
+        }
+        
+        .dashboard-container {
+            display: flex;
+            min-height: 100vh;
+        }
+        
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--gradient-sidebar);
+            color: white;
+            position: fixed;
+            height: 100vh;
+            padding: 30px 0;
+            box-shadow: 5px 0 25px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            transition: transform 0.3s ease;
+        }
+        
+        .sidebar-header {
+            padding: 0 25px 30px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 30px;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: white;
+            text-decoration: none;
+        }
+        
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--gradient-primary);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+        
+        .nav-menu {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .nav-item {
+            margin-bottom: 5px;
+        }
+        
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 25px;
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            border-left-color: var(--primary);
+        }
+        
+        .nav-link i {
+            font-size: 1.2rem;
+            width: 24px;
+            text-align: center;
+        }
+        
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 30px;
+            background: #f8fafc;
+        }
+        
+        .top-header {
+            background: white;
+            border-radius: 20px;
+            padding: 20px 30px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .page-title {
+            font-size: 1.8rem;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .btn-back {
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 10px 25px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+        
+        .btn-back:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(67, 97, 238, 0.3);
+            color: white;
+        }
+        
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .kpi-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(0, 0, 0, 0.03);
+        }
+        
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: var(--gradient-primary);
+        }
+        
+        .kpi-card:hover {
+            transform: translateY(-10px);
+            box-shadow: var(--shadow-hover);
+        }
+        
+        .kpi-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+        
+        .kpi-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+        }
+        
+        .kpi-icon.math { background: var(--primary); }
+        .kpi-icon.science { background: var(--success); }
+        .kpi-icon.english { background: var(--warning); }
+        .kpi-icon.general { background: var(--danger); }
+        
+        .kpi-trend {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+        
+        .trend-up { color: #06d6a0; }
+        .trend-down { color: #ef476f; }
+        
+        .kpi-value {
+            font-size: 2.8rem;
+            font-weight: 800;
+            line-height: 1;
+            margin-bottom: 5px;
+            color: var(--dark);
+        }
+        
+        .kpi-label {
+            color: var(--gray);
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+        
+        .spotlight-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: var(--shadow);
+            margin-bottom: 40px;
+            border: 1px solid rgba(0, 0, 0, 0.03);
+        }
+        
+        .spotlight-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        
+        .student-badge {
+            background: var(--gradient-primary);
+            color: white;
+            border-radius: 50px;
+            padding: 8px 20px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .student-profile {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+        
+        .student-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 20px;
+            background: var(--gradient-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            color: white;
+        }
+        
+        .student-info h4 {
+            margin-bottom: 5px;
+        }
+        
+        .student-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        
+        .stat-item {
+            background: rgba(67, 97, 238, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .stat-item:hover {
+            background: rgba(67, 97, 238, 0.1);
+            transform: translateY(-3px);
+        }
+        
+        .stat-value {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--primary);
+            line-height: 1;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            color: var(--gray);
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+        
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .chart-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(0, 0, 0, 0.03);
+        }
+        
+        .chart-card:hover {
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .chart-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .chart-placeholder {
+            height: 300px;
+            border-radius: 15px;
+            padding: 10px;
+        }
+        
+        .chart-canvas {
+            max-height: 280px;
+        }
+        
+        .activity-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: var(--shadow);
+            margin-bottom: 40px;
+        }
+        
+        .activity-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .activity-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+        
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+        
+        .activity-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: white;
+        }
+        
+        .activity-icon.up { background: #06d6a0; }
+        .activity-icon.down { background: #ef476f; }
+        .activity-icon.new { background: #4361ee; }
+        
+        .dashboard-footer {
+            text-align: center;
+            padding: 25px;
+            color: var(--gray);
+            font-size: 0.9rem;
+            background: white;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .fade-in {
+            animation: fadeInUp 0.6s ease forwards;
+        }
+        
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--dark);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        
+        @media (max-width: 1200px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .menu-toggle {
+                display: block;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 20px;
+            }
+            
+            .kpi-grid, .charts-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .top-header {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+            
+            .user-menu {
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <a href="index.html" class="logo">
+                    <div class="logo-icon">
+                        <i class="bi bi-bar-chart-fill"></i>
+                    </div>
+                    <span>EduAnalytics</span>
+                </a>
+            </div>
+            
+            <nav>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="#" class="nav-link active">
+                            <i class="bi bi-speedometer2"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                   <li class="nav-item">
+    <a href="/estudiantes" class="nav-link">
+        <i class="bi bi-people-fill"></i>
+        <span>Estudiantes</span>
+    </a>
+</li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="bi bi-graph-up-arrow"></i>
+                            <span>Análisis</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="bi bi-file-earmark-bar-graph"></i>
+                            <span>Reportes</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="bi bi-gear-fill"></i>
+                            <span>Configuración</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            
+            <div class="sidebar-footer" style="position: absolute; bottom: 30px; left: 25px; right: 25px;">
+                <div class="system-status">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <small class="text-white-50">Estado del Sistema</small>
+                        <span class="badge bg-success">En línea</span>
+                    </div>
+                    <div class="progress" style="height: 4px; background: rgba(255,255,255,0.1);">
+                        <div class="progress-bar bg-success" style="width: 95%"></div>
+                    </div>
+                    <small class="text-white-50 mt-2 d-block">Última actualización: en tiempo real</small>
+                </div>
+            </div>
+        </aside>
+        
+        <main class="main-content">
+            <div class="top-header fade-in">
+                <div>
+                    <h1 class="page-title">
+                        <i class="bi bi-speedometer2 text-primary"></i>
+                        Panel de Control Académico
+                    </h1>
+                    <p class="text-muted mb-0">Bienvenido, administrador • <span id="totalStudents">163</span> estudiantes registrados</p>
+                </div>
+                
+                <div class="user-menu">
+                    <button class="menu-toggle d-lg-none">
+                        <i class="bi bi-list"></i>
+                    </button>
+                    
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="notification-icon position-relative">
+                            <i class="bi bi-bell-fill text-primary" style="font-size: 1.2rem;"></i>
+                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size: 0.6rem;">
+                                3
+                            </span>
+                        </div>
+                        
+                        <a href="/" class="btn btn-back">
+                            <i class="bi bi-arrow-left"></i>
+                            Volver al Inicio
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="kpi-grid fade-in" style="animation-delay: 0.1s">
+                <div class="kpi-card">
+                    <div class="kpi-header">
+                        <div class="kpi-icon math">
+                            <i class="bi bi-calculator"></i>
+                        </div>
+                        <div class="kpi-trend trend-up">
+                            <i class="bi bi-arrow-up"></i>
+                            <span id="mathTrend">+2.3%</span>
+                        </div>
+                    </div>
+                    <div class="kpi-value" id="mathAvg">--</div>
+                    <div class="kpi-label">Promedio Matemáticas</div>
+                    <small class="text-muted">Basado en 163 evaluaciones</small>
+                </div>
+                
+                <div class="kpi-card">
+                    <div class="kpi-header">
+                        <div class="kpi-icon science">
+                            <i class="bi bi-flask"></i>
+                        </div>
+                        <div class="kpi-trend trend-up">
+                            <i class="bi bi-arrow-up"></i>
+                            <span id="scienceTrend">+3.1%</span>
+                        </div>
+                    </div>
+                    <div class="kpi-value" id="scienceAvg">--</div>
+                    <div class="kpi-label">Promedio Ciencias</div>
+                    <small class="text-muted">Mejoría sostenida</small>
+                </div>
+                
+                <div class="kpi-card">
+                    <div class="kpi-header">
+                        <div class="kpi-icon english">
+                            <i class="bi bi-book"></i>
+                        </div>
+                        <div class="kpi-trend trend-up">
+                            <i class="bi bi-arrow-up"></i>
+                            <span id="englishTrend">+1.5%</span>
+                        </div>
+                    </div>
+                    <div class="kpi-value" id="englishAvg">--</div>
+                    <div class="kpi-label">Promedio Inglés</div>
+                    <small class="text-muted">Rendimiento estable</small>
+                </div>
+                
+                <div class="kpi-card">
+                    <div class="kpi-header">
+                        <div class="kpi-icon general">
+                            <i class="bi bi-star"></i>
+                        </div>
+                        <div class="kpi-trend trend-up">
+                            <i class="bi bi-arrow-up"></i>
+                            <span id="overallTrend">+1.8%</span>
+                        </div>
+                    </div>
+                    <div class="kpi-value" id="overallAvg">--</div>
+                    <div class="kpi-label">Promedio General</div>
+                    <small class="text-muted">Rendimiento total</small>
+                </div>
+            </div>
+            
+            <div class="spotlight-card fade-in" style="animation-delay: 0.2s">
+                <div class="spotlight-header">
+                    <h3 class="mb-0">
+                        <i class="bi bi-trophy-fill text-warning me-2"></i>
+                        Estudiante Destacado
+                    </h3>
+                    <span class="student-badge">
+                        <i class="bi bi-award-fill"></i>
+                        Mejor Rendimiento
+                    </span>
+                </div>
+                
+                <div class="student-profile">
+                    <div class="student-avatar">
+                        <i class="bi bi-person-fill"></i>
+                    </div>
+                    <div class="student-info">
+                        <h4 id="topStudentName">Cargando...</h4>
+                        <p class="text-muted mb-2" id="topStudentInfo">ID: -- • Edad: -- • Género: --</p>
+                        <div class="d-flex gap-3" id="topStudentBadges">
+                            <span class="badge bg-primary">Excelencia Académica</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="student-stats">
+                    <div class="stat-item">
+                        <div class="stat-value" id="topMath">--</div>
+                        <div class="stat-label">Matemáticas</div>
+                        <small class="text-success" id="topMathDiff">--</small>
+                    </div>
+                    
+                    <div class="stat-item">
+                        <div class="stat-value" id="topScience">--</div>
+                        <div class="stat-label">Ciencias</div>
+                        <small class="text-success" id="topScienceDiff">--</small>
+                    </div>
+                    
+                    <div class="stat-item">
+                        <div class="stat-value" id="topEnglish">--</div>
+                        <div class="stat-label">Inglés</div>
+                        <small class="text-success" id="topEnglishDiff">--</small>
+                    </div>
+                    
+                    <div class="stat-item">
+                        <div class="stat-value" id="topOverall">--</div>
+                        <div class="stat-label">Promedio General</div>
+                        <small class="text-success" id="topRank">Top 1%</small>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="charts-grid fade-in" style="animation-delay: 0.3s">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h5 class="chart-title">
+                            <i class="bi bi-bar-chart-line-fill text-primary"></i>
+                            Promedio por Materia
+                        </h5>
+                    </div>
+                    <div class="chart-placeholder">
+                        <canvas id="subjectAveragesChart" class="chart-canvas"></canvas>
+                    </div>
+                </div>
+                
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h5 class="chart-title">
+                            <i class="bi bi-graph-up-arrow text-success"></i>
+                            Distribución de Calificaciones
+                        </h5>
+                    </div>
+                    <div class="chart-placeholder">
+                        <canvas id="gradeDistributionChart" class="chart-canvas"></canvas>
+                    </div>
+                </div>
+                
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h5 class="chart-title">
+                            <i class="bi bi-pie-chart-fill text-danger"></i>
+                            Distribución por Género
+                        </h5>
+                    </div>
+                    <div class="chart-placeholder">
+                        <canvas id="genderDistributionChart" class="chart-canvas"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="activity-card fade-in" style="animation-delay: 0.4s">
+                <h4 class="mb-4">
+                    <i class="bi bi-clock-history text-primary me-2"></i>
+                    Análisis Rápido
+                </h4>
+                
+                <ul class="activity-list" id="quickAnalysis">
+                    <li class="activity-item">
+                        <div class="activity-icon up">
+                            <i class="bi bi-arrow-up"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h6 class="mb-1">Cargando estadísticas...</h6>
+                            <p class="text-muted mb-0">Analizando datos del sistema</p>
+                        </div>
+                        <small class="text-muted">Ahora</small>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="dashboard-footer fade-in" style="animation-delay: 0.5s">
+                <div class="row align-items-center">
+                    <div class="col-md-4 text-md-start">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="status-indicator bg-success"></div>
+                            <small>Sistema en línea</small>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-4 text-center">
+                        <small>
+                            <i class="bi bi-clock-history me-1"></i> Actualizado en tiempo real • 
+                            <i class="bi bi-shield-check ms-3 me-1"></i> Datos seguros
+                        </small>
+                    </div>
+                    
+                    <div class="col-md-4 text-md-end">
+                        <small>EduAnalytics Pro v3.2.1 • © 2024</small>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        let studentsData = [];
+        
+        async function loadCSVData() {
+            try {
+                // Intentar diferentes rutas posibles
+                let response;
+                const possiblePaths = [
+                    '../data/Student_Performance.csv',
+                    './data/Student_Performance.csv',
+                    'data/Student_Performance.csv',
+                    '/data/Student_Performance.csv'
+                ];
+                
+                for (const path of possiblePaths) {
+                    try {
+                        response = await fetch(path);
+                        if (response.ok) {
+                            console.log('CSV cargado desde:', path);
+                            break;
+                        }
+                    } catch (e) {
+                        continue;
+                    }
+                }
+                
+                if (!response || !response.ok) {
+                    throw new Error('No se pudo encontrar el archivo CSV');
+                }
+                
+                const csvText = await response.text();
+                
+                const lines = csvText.trim().split('\n');
+                const headers = lines[0].split(',');
+                
+                studentsData = lines.slice(1).map(line => {
+                    const values = line.split(',');
+                    return {
+                        student_id: values[0],
+                        age: parseInt(values[1]) || 0,
+                        gender: values[2] || 'other',
+                        school_type: values[3] || 'public',
+                        parent_education: values[4] || 'unknown',
+                        study_hours: parseFloat(values[5]) || 0,
+                        attendance_percentage: parseFloat(values[6]) || 0,
+                        internet_access: values[7] || 'no',
+                        travel_time: values[8] || 'unknown',
+                        extra_activities: values[9] || 'no',
+                        study_method: values[10] || 'mixed',
+                        math_score: parseFloat(values[11]) || 0,
+                        science_score: parseFloat(values[12]) || 0,
+                        english_score: parseFloat(values[13]) || 0,
+                        overall_score: parseFloat(values[14]) || 0,
+                        final_grade: (values[15] || 'f').trim()
+                    };
+                }).filter(s => s.student_id); // Filtrar filas vacías
+                
+                console.log('Datos cargados:', studentsData.length, 'estudiantes');
+                
+                updateKPIs();
+                createCharts();
+                updateTopStudent();
+                updateQuickAnalysis();
+                
+            } catch (error) {
+                console.error('Error al cargar los datos:', error);
+                
+                // Mostrar mensaje de error en la interfaz
+                document.querySelector('.main-content').innerHTML = `
+                    <div class="alert alert-danger m-4" role="alert">
+                        <h4 class="alert-heading"><i class="bi bi-exclamation-triangle"></i> Error al cargar datos</h4>
+                        <p>No se pudo cargar el archivo Student_Performance.csv</p>
+                        <hr>
+                        <p class="mb-0">
+                            <strong>Soluciones:</strong><br>
+                            1. Asegúrate de que el archivo <code>Student_Performance.csv</code> está en la carpeta <code>/data/</code><br>
+                            2. Abre este archivo desde un servidor web local (no directamente desde el explorador)<br>
+                            3. Usa Python: <code>python -m http.server 8000</code> y ve a <code>http://localhost:8000/templates/dashboard.html</code>
+                        </p>
+                    </div>
+                `;
+            }
+        }
+        
+        function updateKPIs() {
+            const mathAvg = studentsData.reduce((sum, s) => sum + s.math_score, 0) / studentsData.length;
+            const scienceAvg = studentsData.reduce((sum, s) => sum + s.science_score, 0) / studentsData.length;
+            const englishAvg = studentsData.reduce((sum, s) => sum + s.english_score, 0) / studentsData.length;
+            const overallAvg = studentsData.reduce((sum, s) => sum + s.overall_score, 0) / studentsData.length;
+            
+            document.getElementById('mathAvg').textContent = mathAvg.toFixed(1);
+            document.getElementById('scienceAvg').textContent = scienceAvg.toFixed(1);
+            document.getElementById('englishAvg').textContent = englishAvg.toFixed(1);
+            document.getElementById('overallAvg').textContent = overallAvg.toFixed(1);
+            document.getElementById('totalStudents').textContent = studentsData.length;
+        }
+        
+        function updateTopStudent() {
+            if (studentsData.length === 0) return;
+            
+            const topStudent = studentsData.reduce((best, current) => {
+                return current.overall_score > best.overall_score ? current : best;
+            });
+            
+            const mathAvg = studentsData.reduce((sum, s) => sum + s.math_score, 0) / studentsData.length;
+            const scienceAvg = studentsData.reduce((sum, s) => sum + s.science_score, 0) / studentsData.length;
+            const englishAvg = studentsData.reduce((sum, s) => sum + s.english_score, 0) / studentsData.length;
+            
+            const genderText = topStudent.gender === 'male' ? 'Masculino' : topStudent.gender === 'female' ? 'Femenino' : 'Otro';
+            
+            document.getElementById('topStudentName').textContent = `Estudiante ${topStudent.student_id}`;
+            document.getElementById('topStudentInfo').innerHTML = `
+                ID: ${topStudent.student_id} • Edad: ${topStudent.age} años • Género: ${genderText}
+            `;
+            
+            const gradeDisplay = topStudent.final_grade ? topStudent.final_grade.toUpperCase() : 'N/A';
+            const schoolType = topStudent.school_type === 'private' ? 'Escuela Privada' : 'Escuela Pública';
+            
+            const badges = [
+                `<span class="badge bg-primary">Calificación: ${gradeDisplay}</span>`,
+                `<span class="badge bg-success">${schoolType}</span>`,
+                `<span class="badge bg-warning">Método: ${topStudent.study_method}</span>`
+            ];
+            document.getElementById('topStudentBadges').innerHTML = badges.join('');
+            
+            document.getElementById('topMath').textContent = topStudent.math_score.toFixed(1);
+            document.getElementById('topScience').textContent = topStudent.science_score.toFixed(1);
+            document.getElementById('topEnglish').textContent = topStudent.english_score.toFixed(1);
+            document.getElementById('topOverall').textContent = topStudent.overall_score.toFixed(1);
+            
+            const mathDiff = ((topStudent.math_score - mathAvg) / mathAvg * 100);
+            const scienceDiff = ((topStudent.science_score - scienceAvg) / scienceAvg * 100);
+            const englishDiff = ((topStudent.english_score - englishAvg) / englishAvg * 100);
+            
+            document.getElementById('topMathDiff').textContent = `${mathDiff >= 0 ? '+' : ''}${mathDiff.toFixed(1)}% vs promedio`;
+            document.getElementById('topMathDiff').className = mathDiff >= 0 ? 'text-success' : 'text-danger';
+            
+            document.getElementById('topScienceDiff').textContent = `${scienceDiff >= 0 ? '+' : ''}${scienceDiff.toFixed(1)}% vs promedio`;
+            document.getElementById('topScienceDiff').className = scienceDiff >= 0 ? 'text-success' : 'text-danger';
+            
+            document.getElementById('topEnglishDiff').textContent = `${englishDiff >= 0 ? '+' : ''}${englishDiff.toFixed(1)}% vs promedio`;
+            document.getElementById('topEnglishDiff').className = englishDiff >= 0 ? 'text-success' : 'text-danger';
+            
+            const sorted = studentsData.map(s => s.overall_score).sort((a, b) => b - a);
+            const rank = sorted.indexOf(topStudent.overall_score) + 1;
+            document.getElementById('topRank').textContent = `Posición #${rank} de ${studentsData.length}`;
+        }
+        
+        function updateQuickAnalysis() {
+            const gradeA = studentsData.filter(s => s.final_grade === 'a').length;
+            const gradeF = studentsData.filter(s => s.final_grade === 'f').length;
+            const highAttendance = studentsData.filter(s => s.attendance_percentage >= 90).length;
+            
+            const analysis = `
+                <li class="activity-item">
+                    <div class="activity-icon up">
+                        <i class="bi bi-trophy"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                        <h6 class="mb-1">Estudiantes con calificación A</h6>
+                        <p class="text-muted mb-0">${gradeA} estudiantes obtuvieron la máxima calificación (${(gradeA/studentsData.length*100).toFixed(1)}%)</p>
+                    </div>
+                    <small class="text-muted">Excelente</small>
+                </li>
+                <li class="activity-item">
+                    <div class="activity-icon new">
+                        <i class="bi bi-calendar-check"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                        <h6 class="mb-1">Alta asistencia</h6>
+                        <p class="text-muted mb-0">${highAttendance} estudiantes con asistencia ≥90% (${(highAttendance/studentsData.length*100).toFixed(1)}%)</p>
+                    </div>
+                    <small class="text-muted">Muy bien</small>
+                </li>
+                <li class="activity-item">
+                    <div class="activity-icon ${gradeF > 10 ? 'down' : 'up'}">
+                        <i class="bi bi-${gradeF > 10 ? 'exclamation-triangle' : 'check-circle'}"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                        <h6 class="mb-1">Estudiantes en riesgo (Calificación F)</h6>
+                        <p class="text-muted mb-0">${gradeF} estudiantes necesitan atención especial (${(gradeF/studentsData.length*100).toFixed(1)}%)</p>
+                    </div>
+                    <small class="text-muted">${gradeF > 10 ? 'Atención' : 'Bien'}</small>
+                </li>
+            `;
+            
+            document.getElementById('quickAnalysis').innerHTML = analysis;
+        }
+        
+        function createCharts() {
+            createSubjectAveragesChart();
+            createGradeDistributionChart();
+            createGenderDistributionChart();
+        }
+        
+        function createSubjectAveragesChart() {
+            const ctx = document.getElementById('subjectAveragesChart');
+            
+            const mathAvg = studentsData.reduce((sum, s) => sum + s.math_score, 0) / studentsData.length;
+            const scienceAvg = studentsData.reduce((sum, s) => sum + s.science_score, 0) / studentsData.length;
+            const englishAvg = studentsData.reduce((sum, s) => sum + s.english_score, 0) / studentsData.length;
+            
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Matemáticas', 'Ciencias', 'Inglés'],
+                    datasets: [{
+                        label: 'Promedio de Puntaje',
+                        data: [mathAvg, scienceAvg, englishAvg],
+                        backgroundColor: [
+                            'rgba(67, 97, 238, 0.8)',
+                            'rgba(6, 214, 160, 0.8)',
+                            'rgba(255, 209, 102, 0.8)'
+                        ],
+                        borderColor: [
+                            'rgba(67, 97, 238, 1)',
+                            'rgba(6, 214, 160, 1)',
+                            'rgba(255, 209, 102, 1)'
+                        ],
+                        borderWidth: 2,
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                            padding: 12,
+                            titleColor: '#fff',
+                            bodyColor: '#fff',
+                            borderColor: 'rgba(67, 97, 238, 0.5)',
+                            borderWidth: 1,
+                            callbacks: {
+                                label: function(context) {
+                                    return 'Promedio: ' + context.parsed.y.toFixed(2);
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        function createGradeDistributionChart() {
+            const ctx = document.getElementById('gradeDistributionChart');
+            
+            const gradeCounts = {
+                'a': studentsData.filter(s => s.final_grade === 'a').length,
+                'b': studentsData.filter(s => s.final_grade === 'b').length,
+                'c': studentsData.filter(s => s.final_grade === 'c').length,
+                'd': studentsData.filter(s => s.final_grade === 'd').length,
+                'e': studentsData.filter(s => s.final_grade === 'e').length,
+                'f': studentsData.filter(s => s.final_grade === 'f').length
+            };
+            
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['A', 'B', 'C', 'D', 'E', 'F'],
+                    datasets: [{
+                        label: 'Número de Estudiantes',
+                        data: [gradeCounts.a, gradeCounts.b, gradeCounts.c, gradeCounts.d, gradeCounts.e, gradeCounts.f],
+                        backgroundColor: [
+                            'rgba(6, 214, 160, 0.8)',
+                            'rgba(0, 180, 216, 0.8)',
+                            'rgba(67, 97, 238, 0.8)',
+                            'rgba(255, 209, 102, 0.8)',
+                            'rgba(255, 159, 64, 0.8)',
+                            'rgba(239, 71, 111, 0.8)'
+                        ],
+                        borderColor: [
+                            'rgba(6, 214, 160, 1)',
+                            'rgba(0, 180, 216, 1)',
+                            'rgba(67, 97, 238, 1)',
+                            'rgba(255, 209, 102, 1)',
+                            'rgba(255, 159, 64, 1)',
+                            'rgba(239, 71, 111, 1)'
+                        ],
+                        borderWidth: 2,
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                            padding: 12,
+                            callbacks: {
+                                label: function(context) {
+                                    const total = studentsData.length;
+                                    const percentage = ((context.parsed.y / total) * 100).toFixed(1);
+                                    return `${context.parsed.y} estudiantes (${percentage}%)`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            },
+                            ticks: {
+                                maxTicksLimit: 10
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        function createGenderDistributionChart() {
+            const ctx = document.getElementById('genderDistributionChart');
+            
+            const maleCount = studentsData.filter(s => s.gender === 'male').length;
+            const femaleCount = studentsData.filter(s => s.gender === 'female').length;
+            const otherCount = studentsData.filter(s => s.gender === 'other').length;
+            
+            const maleAvg = studentsData.filter(s => s.gender === 'male')
+                .reduce((sum, s) => sum + s.overall_score, 0) / (maleCount || 1);
+            const femaleAvg = studentsData.filter(s => s.gender === 'female')
+                .reduce((sum, s) => sum + s.overall_score, 0) / (femaleCount || 1);
+            const otherAvg = studentsData.filter(s => s.gender === 'other')
+                .reduce((sum, s) => sum + s.overall_score, 0) / (otherCount || 1);
+            
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Masculino', 'Femenino', 'Otro'],
+                    datasets: [{
+                        label: 'Estudiantes',
+                        data: [maleCount, femaleCount, otherCount],
+                        backgroundColor: [
+                            'rgba(67, 97, 238, 0.8)',
+                            'rgba(239, 71, 111, 0.8)',
+                            'rgba(255, 209, 102, 0.8)'
+                        ],
+                        borderColor: [
+                            'rgba(67, 97, 238, 1)',
+                            'rgba(239, 71, 111, 1)',
+                            'rgba(255, 209, 102, 1)'
+                        ],
+                        borderWidth: 3,
+                        hoverOffset: 15
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                usePointStyle: true,
+                                padding: 20,
+                                font: {
+                                    size: 13,
+                                    weight: '500'
+                                }
+                            }
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                            padding: 12,
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.parsed;
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = ((value / total) * 100).toFixed(1);
+                                    let avg;
+                                    if (label === 'Masculino') avg = maleAvg;
+                                    else if (label === 'Femenino') avg = femaleAvg;
+                                    else avg = otherAvg;
+                                    
+                                    return [
+                                        `${label}: ${value} estudiantes (${percentage}%)`,
+                                        `Promedio: ${avg.toFixed(1)}`
+                                    ];
+                                }
+                            }
+                        }
+                    },
+                    cutout: '60%'
+                }
+            });
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            loadCSVData();
+            
+            const menuToggle = document.querySelector('.menu-toggle');
+            const sidebar = document.querySelector('.sidebar');
+            
+            if (menuToggle) {
+                menuToggle.addEventListener('click', function() {
+                    sidebar.classList.toggle('active');
+                });
+            }
+            
+            document.addEventListener('click', function(event) {
+                if (window.innerWidth < 1200) {
+                    if (!sidebar.contains(event.target) && !menuToggle.contains(event.target)) {
+                        sidebar.classList.remove('active');
+                    }
+                }
+            });
+            
+            const fadeElements = document.querySelectorAll('.fade-in');
+            fadeElements.forEach((el, index) => {
+                el.style.animationDelay = `${index * 0.1}s`;
+            });
+        });
+    </script>
+</body>
+</html>

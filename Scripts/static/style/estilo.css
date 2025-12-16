@@ -1,0 +1,183 @@
+/* style.css — Profesional y moderno
+   - Compatible con Bootstrap (no lo reemplaza)
+   - Ubicar en: /static/style.css
+*/
+
+/* Tipografía moderna */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+
+:root{
+  --bg-soft: #f4f7fb;
+  --card-bg: #ffffff;
+  --muted: #6c757d;
+  --accent-1: #1abc9c; /* verde */
+  --accent-2: #3498db; /* azul */
+  --accent-3: #9b59b6; /* violeta */
+  --glass: rgba(255,255,255,0.65);
+  --glass-border: rgba(255,255,255,0.6);
+  --shadow-1: 0 6px 18px rgba(20,20,40,0.08);
+  --shadow-2: 0 10px 30px rgba(20,20,40,0.12);
+}
+
+*{box-sizing:border-box}
+html,body{
+  height:100%;
+  margin:0;
+  font-family: 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  background: linear-gradient(180deg, #eef6fb 0%, var(--bg-soft) 100%);
+  color: #222;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+
+/* Container principal centrado en landing */
+.card-main{
+  max-width:920px;
+  margin:80px auto;
+  background: linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,255,255,0.98));
+  border-radius:18px;
+  padding:42px;
+  box-shadow: var(--shadow-2);
+  text-align:center;
+}
+
+/* Botones principales */
+.btn-primary{
+  background: linear-gradient(90deg, var(--accent-2), #2b9ad9);
+  border: none;
+  color: #fff;
+  padding: .65rem 1.25rem;
+  border-radius: 10px;
+  font-weight:600;
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.btn-primary:hover{ transform: translateY(-3px); box-shadow: 0 12px 30px rgba(52,152,219,0.16); }
+
+/* KPI cards */
+.kpi-card{
+  border-radius:12px;
+  padding:20px;
+  color:#fff;
+  box-shadow: var(--shadow-1);
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.kpi-card:hover{ transform: translateY(-6px); box-shadow: var(--shadow-2); }
+
+/* Color variants for KPI */
+.kpi-card.bg-primary{ background: linear-gradient(90deg, #2b9ad9, #1b7fc4); }
+.kpi-card.bg-success{ background: linear-gradient(90deg, #2ecc71, #22b35a); }
+.kpi-card.bg-warning{ background: linear-gradient(90deg, #f6c34e, #f0b43a); color:#222; }
+.kpi-card.bg-danger{ background: linear-gradient(90deg, #e74c3c, #d13a2a); }
+
+/* KPI numeric style */
+.kpi-card .display-6{
+  font-size:2.0rem;
+  font-weight:700;
+  margin:8px 0 0;
+  letter-spacing: -0.5px;
+}
+
+/* Top box (best student) */
+.top-box{
+  background: linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,255,255,0.5));
+  border-radius:12px;
+  padding:18px;
+  box-shadow: var(--shadow-1);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+}
+.top-box h4{ margin:0; font-weight:700; }
+.top-box p{ margin:0; color:var(--muted); }
+
+/* Card for charts */
+.chart-box{
+  background: var(--card-bg);
+  border-radius:12px;
+  padding:14px;
+  box-shadow: var(--shadow-1);
+  min-height: 220px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+
+/* Images of charts responsive */
+.chart-box img{ max-height:320px; width:100%; object-fit:contain; }
+
+/* Table style (estudiantes) */
+.table-wrap{
+  background:var(--card-bg);
+  border-radius:12px;
+  padding:12px;
+  box-shadow: var(--shadow-1);
+  overflow:auto;
+  margin-top:18px;
+}
+table.table{
+  width:100%;
+  border-collapse:collapse;
+}
+table.table thead th{
+  background: linear-gradient(90deg, rgba(240,240,240,0.8), rgba(255,255,255,0.6));
+  font-weight:600;
+  border-bottom: 2px solid rgba(0,0,0,0.05);
+  color:#333;
+  padding:10px;
+  text-align:left;
+}
+table.table tbody td{
+  padding:10px;
+  border-bottom:1px solid rgba(0,0,0,0.03);
+  color:#444;
+}
+
+/* Small badges for categories */
+.badge-status{
+  padding:.35rem .6rem;
+  border-radius:999px;
+  font-size:.8rem;
+  font-weight:600;
+  color:#fff;
+}
+.badge-completed{ background:#1abc9c; }
+.badge-none{ background:#95a5a6; }
+
+/* Responsive tweaks */
+@media (max-width: 991px){
+  .card-main{ margin:40px 18px; padding:28px; }
+  .kpi-card .display-6{ font-size:1.6rem; }
+  .chart-box{ min-height:180px; }
+}
+
+/* Footer */
+.app-footer{
+  text-align:center;
+  padding:18px 6px;
+  color:var(--muted);
+  font-size:0.9rem;
+  margin-top:36px;
+}
+
+/* Utility classes */
+.mt-2{ margin-top:.5rem; }
+.mt-3{ margin-top:1rem; }
+.mb-2{ margin-bottom:.5rem; }
+.text-muted{ color:var(--muted); }
+
+/* Accessibility focus states */
+a:focus, button:focus, input:focus{
+  outline: 3px solid rgba(52,152,219,0.18);
+  outline-offset: 3px;
+}
+
+/* Nice subtle animation for initial load */
+@keyframes floatUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.kpi-card, .chart-box, .top-box, .card-main {
+  animation: floatUp .45s ease both;
+}
+
+/* End of style.css */
